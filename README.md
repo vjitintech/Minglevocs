@@ -2,7 +2,7 @@
 
 **Every phone becomes a mic.** Minglevocs turns the smartphones in a room into wireless microphones that all play through **one existing Bluetooth speaker**. It runs in the browser, so there's nothing to install and no hardware to buy.
 
-**Live app:** https://vjitintech.github.io/minglevocs/
+**Live app:** https://vjitintech.github.io/Minglevocs/
 
 ## How it works
 
