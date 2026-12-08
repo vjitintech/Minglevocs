@@ -41,7 +41,7 @@
 
 * **Delay**: Bluetooth speakers add 150–300 ms on their own. With the network and buffering, expect about 250–450 ms. Use an **AUX cable** from the host phone for much lower delay.
 * **Keep screens on and the browser in front.** iOS stops the microphone when Safari goes to the background.
-* **Network**: all phones should be on the same Wi-Fi, or on the host's hotspot. Phone hotspots typically cap at about 5 (iPhone) to 10 (Android) devices; use a Wi-Fi router for bigger groups. Guest Wi-Fi with "client isolation" blocks phone-to-phone audio; add a TURN server in `public/js/config.js` for those networks.
+* **Network**: the same Wi-Fi or the host's hotspot gives the lowest delay and uses no mobile data. Phones on other networks (e.g. mobile data) are relayed through Cloudflare TURN, which adds some delay; the host list shows "via internet" for those phones. Phone hotspots typically cap at about 5 (iPhone) to 10 (Android) devices; use a Wi-Fi router for bigger groups.
 * **Joining needs internet** (for signaling). Voice travels phone to phone on the local network.
 * **Scale**: built and tested for 2–10 phones; the host can allow up to 30. Benchmark before going bigger.
 
@@ -52,13 +52,15 @@ public/            static app (deployed as-is)
   index.html       landing page
   host.html        host / output phone
   join.html        microphone phone
-  js/config.js     Supabase project, ICE servers, audio settings
+  js/config.js     Supabase project, TURN endpoint, audio settings
+  js/ice.js        fetches TURN credentials (with fallback)
   js/signal.js     signed signaling over Supabase Realtime
   js/crypto.js     ECDSA identities and signatures
   js/mixer.js      Web Audio mixer, feedback guard, limiter
   js/host.js       host logic (WebRTC, floor control, UI)
   js/join.js       participant logic (mic, talk button, WebRTC)
   vendor/vendor.js bundled @supabase/realtime-js + qrcode
+supabase/functions/minglevocs-turn  TURN credential function (Deno)
 tools/serve.mjs    local static server
 test/e2e.py        end-to-end test in real Chrome with simulated mics
 ```
@@ -95,6 +97,15 @@ The test starts a host and two mic phones (with simulated microphones) and check
 ## Deploy
 
 Every push to `main` that changes `public/` publishes that folder to the `gh-pages` branch (`.github/workflows/pages.yml`), and GitHub Pages serves it. Any static host works, e.g. Cloudflare Pages, Netlify or Vercel: point it at `public/` with no build step.
+
+### TURN relay (phones on different networks)
+
+`supabase/functions/minglevocs-turn` issues 6-hour Cloudflare TURN credentials, so the Cloudflare API token never reaches the browser. It only answers requests from the app's own website, and it is deployed to the Supabase project with two secrets:
+
+* `CF_TURN_KEY_ID`: Cloudflare dashboard → Realtime → TURN Server → your key's ID
+* `CF_TURN_API_TOKEN`: that key's API token
+
+If the function is unavailable or unconfigured, the app falls back to direct connections only. To test the relay, open `host.html?relay=1` and `join.html?relay=1`, or run `RELAY=1 npm run test:e2e`.
 
 ### Moving signaling to its own Supabase project
 

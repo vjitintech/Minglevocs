@@ -3,6 +3,7 @@
 import { CONFIG } from './config.js';
 import { Identity, randomId } from './crypto.js';
 import { Room } from './signal.js';
+import { rtcConfig, getIceServers } from './ice.js';
 import { $, show, toast, store, WakeLock, isSecure, supportsWebRTC, fmtPin, vibrate, registerSW } from './util.js';
 
 const J = {
@@ -70,6 +71,7 @@ async function doJoin(ev) {
   btn.textContent = 'Getting your mic…';
   try {
     await getMic();
+    getIceServers(); // warm up TURN credentials
     btn.textContent = 'Connecting…';
     const hash = parseHash();
     J.pin = pin;
@@ -305,13 +307,9 @@ function applySettings(s) {
 
 // ---------- WebRTC ----------
 
-function newPc(session) {
+function newPc(session, cfg) {
   J.pc?.close();
-  const pc = new RTCPeerConnection({
-    iceServers: CONFIG.ICE_SERVERS,
-    bundlePolicy: 'max-bundle',
-    rtcpMuxPolicy: 'require',
-  });
+  const pc = new RTCPeerConnection(cfg);
   J.pc = pc;
   J.session = session;
   J.pendingIce = [];
@@ -342,7 +340,7 @@ function newPc(session) {
 
 async function handleOffer(body) {
   const session = Number(body.session);
-  const pc = J.pc && J.session === session ? J.pc : newPc(session);
+  const pc = J.pc && J.session === session ? J.pc : newPc(session, await rtcConfig());
   await pc.setRemoteDescription({ type: 'offer', sdp: String(body.sdp) });
   const tr = pc.getTransceivers()[0];
   if (tr) {

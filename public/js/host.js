@@ -6,6 +6,7 @@ import { CONFIG } from './config.js';
 import { Identity, randomId } from './crypto.js';
 import { Room } from './signal.js';
 import { Mixer } from './mixer.js';
+import { rtcConfig, getIceServers } from './ice.js';
 import { QRCode } from '../vendor/vendor.js';
 import { $, h, show, toast, store, WakeLock, mungeOpus, supportsWebRTC, fmtPin, registerSW, dbToPct } from './util.js';
 
@@ -76,6 +77,7 @@ async function begin(resume) {
   btns.forEach((b) => (b.disabled = true));
   $('#btn-start').textContent = 'Starting…';
   try {
+    getIceServers(); // warm up TURN credentials
     S.mixer = new Mixer({ onNotchChange: renderNotches });
     await S.mixer.resume();
     if (resume) {
@@ -313,13 +315,11 @@ async function connectPeer(pid) {
   if (!p) return;
   closePc(p);
   const session = ++S.seq;
-  const pc = new RTCPeerConnection({
-    iceServers: CONFIG.ICE_SERVERS,
-    bundlePolicy: 'max-bundle',
-    rtcpMuxPolicy: 'require',
-  });
-  p.pc = pc;
   p.session = session;
+  const cfg = await rtcConfig();
+  if (p.session !== session || !S.peers.has(pid)) return; // superseded while fetching
+  const pc = new RTCPeerConnection(cfg);
+  p.pc = pc;
   p.startedAt = Date.now();
   p.conn = 'connecting';
   p.prevStats = null;
@@ -394,6 +394,11 @@ async function pollStats() {
         loss = dl + dr > 0 ? (dl / (dl + dr)) * 100 : 0;
       }
       const rtt = pair?.currentRoundTripTime ?? 0;
+      if (pair) {
+        const local = stats.get(pair.localCandidateId);
+        const remote = stats.get(pair.remoteCandidateId);
+        p.relayed = local?.candidateType === 'relay' || remote?.candidateType === 'relay';
+      }
       const jitter = inbound.jitter ?? 0;
       p.quality =
         loss < 2 && rtt < 0.12 && jitter < 0.03 ? 'good' : loss < 8 && rtt < 0.3 && jitter < 0.08 ? 'fair' : 'poor';
@@ -637,6 +642,7 @@ function drawPeers() {
     else if (qpos >= 0) state = `Waiting · #${qpos + 1}`;
     else state = 'Ready';
     if (p.conn === 'connected' && p.quality) state += ` · ${p.quality === 'good' ? 'strong' : p.quality} link`;
+    if (p.conn === 'connected' && p.relayed) state += ' · via internet';
     li.querySelector('.avatar').textContent = initials(p.name);
     li.querySelector('.name').textContent = p.name;
     li.querySelector('.state').textContent = state;

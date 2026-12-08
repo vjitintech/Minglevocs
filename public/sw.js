@@ -1,9 +1,9 @@
 // Minglevocs service worker: network-first with an offline fallback, so
 // updates reach users immediately while the app shell still opens offline.
-const CACHE = 'minglevocs-v1';
+const CACHE = 'minglevocs-v2';
 const SHELL = [
   './', 'index.html', 'host.html', 'join.html', 'css/app.css',
-  'js/config.js', 'js/crypto.js', 'js/signal.js', 'js/util.js', 'js/mixer.js',
+  'js/config.js', 'js/ice.js', 'js/crypto.js', 'js/signal.js', 'js/util.js', 'js/mixer.js',
   'js/host.js', 'js/join.js', 'js/home.js', 'vendor/vendor.js',
   'icons/icon.svg', 'icons/icon-192.png', 'manifest.webmanifest',
 ];

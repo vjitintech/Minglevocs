@@ -4,6 +4,8 @@ import sys, time, re, os
 from playwright.sync_api import sync_playwright, expect
 
 BASE = sys.argv[1].rstrip('/') + '/'
+RELAY = os.environ.get('RELAY') == '1'   # force all audio through TURN
+Q = '?relay=1' if RELAY else ''
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 SHOTS = os.environ.get('SHOTS', '/tmp/mv-shots')
 os.makedirs(SHOTS, exist_ok=True)
@@ -44,11 +46,11 @@ with sync_playwright() as pw:
     hctx = browser.new_context(viewport={'width': 1200, 'height': 900})
     host = hctx.new_page()
     host.on('console', lambda m: m.type == 'error' and print(f'   [host console] {m.text}'))
-    host.goto(BASE + 'host.html')
+    host.goto(BASE + 'host.html' + Q)
     host.click('#btn-start')
     expect(host.locator('#v-live')).to_be_visible(timeout=20000)
     pin = host.locator('#pin').inner_text().replace(' ', '')
-    link = host.evaluate('window.__mv.S.link')
+    link = host.evaluate('window.__mv.S.link').replace('join.html#', f'join.html{Q}#')
     assert re.fullmatch(r'\d{6}', pin), pin
     ok(f'host created session PIN {pin}')
 
@@ -58,13 +60,16 @@ with sync_playwright() as pw:
     ok('Asha joined via QR link and audio link connected')
 
     bctx = browser.new_context(**PHONE)
-    b = join(bctx, BASE + 'join.html', 'Bharat', pin=pin)
+    b = join(bctx, BASE + 'join.html' + Q, 'Bharat', pin=pin)
     wait_status(b, 'Ready')
     ok('Bharat joined with PIN only')
 
     expect(host.locator('#count')).to_have_text(re.compile(r'^2 /'), timeout=10000)
     expect(host.locator('li.peer .state').nth(1)).to_have_text(re.compile('Ready'), timeout=15000)
     ok('host sees 2 connected phones')
+    if RELAY:
+        expect(host.locator('li.peer .state').first).to_have_text(re.compile('via internet'), timeout=10000)
+        ok('audio is relayed through TURN (relay-only mode)')
 
     # Talk: Asha holds the button
     a.locator('#talk').hover(); a.mouse.down()
