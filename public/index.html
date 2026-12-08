@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Minglevocs — every phone becomes a mic</title>
+  <meta name="description" content="Turn a room full of smartphones into wireless microphones that play through one Bluetooth speaker. No app install, no extra hardware.">
+  <meta name="theme-color" content="#0b0c10">
+  <meta property="og:title" content="Minglevocs — every phone becomes a mic">
+  <meta property="og:description" content="Phones become wireless mics through one Bluetooth speaker. Scan a QR code and talk.">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="bar">
+      <a class="brand" href="./"><img src="icons/icon.svg" alt=""><b>Minglevocs</b></a>
+      <span class="tag">Beta</span>
+    </header>
+
+    <h1>Every phone becomes <span class="grad-text">a mic.</span></h1>
+    <p class="muted">Turn the phones in the room into wireless microphones, all playing through one Bluetooth speaker. Nothing to install and nothing to buy.</p>
+
+    <section class="card">
+      <h2>Host a session</h2>
+      <p class="muted small">Use the phone that's connected to the speaker.</p>
+      <a class="btn" href="host.html">Start as host</a>
+    </section>
+
+    <section class="card">
+      <h2>Join with a PIN</h2>
+      <form id="home-join">
+        <label class="field"><span>Session PIN</span>
+          <input id="home-pin" class="pin" type="tel" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" aria-label="Session PIN">
+        </label>
+        <button class="btn ghost" type="submit">Join as a mic</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h3>How it works</h3>
+      <ol class="steps">
+        <li><span>Connect the host phone to your Bluetooth speaker (or plug in an AUX cable for the lowest delay).</span></li>
+        <li><span>Tap <b>Start as host</b>. A PIN and QR code appear.</span></li>
+        <li><span>Everyone scans the QR code, enters their name and gets a talk button.</span></li>
+        <li><span>Hold to talk. The host decides how many people can speak at once and can mute anyone.</span></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h3>For the best sound</h3>
+      <ol class="steps">
+        <li><span>Put all phones on the same Wi-Fi or the host's hotspot.</span></li>
+        <li><span>Point the speaker away from the people talking, and don't hold a talking phone close to it.</span></li>
+        <li><span>Keep the screen on and the browser in front, on every phone.</span></li>
+      </ol>
+    </section>
+
+    <footer>Minglevocs · Endoxous International · Voice stays on your local network.</footer>
+  </main>
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>

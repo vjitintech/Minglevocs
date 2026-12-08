@@ -1,0 +1,18 @@
+{
+  "name": "minglevocs",
+  "version": "1.0.0",
+  "description": "Minglevocs — every phone becomes a mic. Smartphones become wireless microphones that play through one Bluetooth speaker.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node tools/serve.mjs public",
+    "build:vendor": "esbuild tools/vendor-entry.js --bundle --format=esm --platform=browser --minify --legal-comments=none --outfile=public/vendor/vendor.js",
+    "test:e2e": "python3 test/make_voice.py /tmp/voice.wav && python3 test/e2e.py http://localhost:8080"
+  },
+  "devDependencies": {
+    "@supabase/realtime-js": "^2.11.0",
+    "esbuild": "^0.25.0",
+    "qrcode": "^1.5.4"
+  },
+  "engines": { "node": ">=20" }
+}
