@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Host · Minglevocs</title>
+  <meta name="theme-color" content="#0b0c10">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main class="wrap wide">
+    <header class="bar">
+      <a class="brand" href="./"><img src="icons/icon.svg" alt=""><b>Minglevocs</b></a>
+      <span class="tag">Host</span>
+    </header>
+
+    <!-- Start -->
+    <section id="v-start" data-view>
+      <div class="wrap" style="padding:0">
+        <h1>Host a session</h1>
+        <p class="muted">This phone plays everyone's voice. Connect it to the speaker first.</p>
+        <div class="card">
+          <ol class="steps">
+            <li><span>Pair this phone with your Bluetooth speaker in system settings, or plug in an AUX cable for the lowest delay.</span></li>
+            <li><span>Turn the phone's media volume up. Use the speaker's own volume knob to set the room level.</span></li>
+            <li><span>Keep this phone plugged in and leave this page open for the whole session.</span></li>
+          </ol>
+        </div>
+        <button id="btn-start" class="btn" type="button">Start session</button>
+        <button id="btn-resume" class="btn ghost" type="button" style="margin-top:10px" hidden>Resume session <span id="resume-pin"></span></button>
+        <p id="start-err" class="error" hidden></p>
+      </div>
+    </section>
+
+    <!-- Live -->
+    <section id="v-live" data-view hidden>
+      <button id="audio-banner" class="banner" type="button" hidden>Audio is paused. Tap to resume.</button>
+      <div id="net-status" class="netbar" hidden></div>
+
+      <div class="host-grid">
+        <div class="stack">
+          <div class="card pin-card">
+            <h3>Join with PIN</h3>
+            <div id="pin" class="pin-big">— — —</div>
+            <img id="qr" class="qr" alt="QR code to join this session">
+            <p id="join-link" class="link"></p>
+            <div class="row">
+              <button id="btn-share" class="btn slim" type="button">Share link</button>
+              <button id="btn-copy" class="btn ghost slim" type="button">Copy</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Output</h3>
+            <div class="meter" id="out-meter"><i></i></div>
+            <div class="setting">
+              <div class="lbl" style="flex:1"><b>Volume</b>
+                <input id="master" type="range" min="0" max="150" value="100" aria-label="Master volume">
+              </div>
+            </div>
+            <button id="btn-chime" class="btn ghost slim" type="button" style="width:100%">Test speaker</button>
+            <p id="wake" class="pill" style="margin-top:12px">Keep this screen on</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="list-head">
+              <h3>Phones <span id="count" class="muted"></span></h3>
+              <span id="live-count" class="live-count"></span>
+            </div>
+            <ul id="peers" class="peers"></ul>
+            <p id="empty" class="empty">No one has joined yet. Ask people to scan the QR code.</p>
+          </div>
+
+          <div class="card">
+            <h3>Controls</h3>
+            <div class="setting">
+              <div class="lbl"><b>Talk mode</b><small>How people use their talk button</small></div>
+              <div class="seg">
+                <input type="radio" name="mode" id="mode-ptt" value="ptt" checked><label for="mode-ptt">Hold</label>
+                <input type="radio" name="mode" id="mode-toggle" value="toggle"><label for="mode-toggle">Tap on/off</label>
+              </div>
+            </div>
+            <div class="setting">
+              <div class="lbl"><b>Live mics at once</b><small>Others wait their turn</small></div>
+              <div class="stepper">
+                <button id="ms-minus" type="button" aria-label="Fewer">−</button>
+                <output id="max-speakers">2</output>
+                <button id="ms-plus" type="button" aria-label="More">+</button>
+              </div>
+            </div>
+            <div class="setting">
+              <div class="lbl"><b>Phones allowed</b><small>Start with 10 and test before going bigger</small></div>
+              <select id="max-phones" class="mini">
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+              </select>
+            </div>
+            <div class="setting">
+              <div class="lbl"><b>Lock all mics</b><small>Nobody can talk until you unlock</small></div>
+              <label class="switch"><input id="lock" type="checkbox"><span></span></label>
+            </div>
+            <div class="setting">
+              <div class="lbl"><b>Feedback guard</b><small id="notch-info">Listening for feedback</small></div>
+              <label class="switch"><input id="guard" type="checkbox" checked><span></span></label>
+            </div>
+            <button id="btn-reset-notch" class="btn ghost slim" type="button" style="width:100%">Reset feedback filters</button>
+          </div>
+
+          <div class="row">
+            <button id="btn-muteall" class="btn ghost" type="button">Mute all</button>
+            <button id="btn-end" class="btn danger" type="button">End session</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ended -->
+    <section id="v-ended" data-view hidden>
+      <div class="wrap" style="padding:0">
+        <h1>Session ended</h1>
+        <p class="muted">Everyone has been disconnected.</p>
+        <button id="btn-new" class="btn" type="button">Start a new session</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/host.js"></script>
+</body>
+</html>
